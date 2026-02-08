@@ -17,13 +17,15 @@ export default function App() {
 
   const fileInputRef = useRef(null);
 
+  const API_BASE = import.meta.env.VITE_API_BASE_URL;
+
   const processDocument = async (file) => {
   setIsProcessing(true);
   try {
     const formData = new FormData();
     formData.append("file", file);
 
-    const response = await fetch("http://localhost:8000/analyze_doc/upload", {
+    const response = await fetch(`${API_BASE}/analyze_doc/upload`, {
       method: "POST",
       body: formData, // multipart/form-data is automatically set by browser
     });
@@ -40,7 +42,7 @@ export default function App() {
     const contextText = (data.transcribed_text || data.summary || "").trim();
     if (contextText) {
       try {
-        const infoResponse = await fetch("http://localhost:8000/important_info", {
+        const infoResponse = await fetch(`${API_BASE}/important_info`, {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({ document_context: contextText }),

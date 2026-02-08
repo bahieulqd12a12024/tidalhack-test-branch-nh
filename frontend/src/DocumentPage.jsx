@@ -7,6 +7,10 @@ export default function DocumentPage({
   formFields = [],
   onBack,
 }) {
+
+
+  const API_BASE = import.meta.env.VITE_API_BASE_URL;
+
   const [showAudioDropdown, setShowAudioDropdown] = useState(false);
   const [showLangDropdown, setShowLangDropdown] = useState(false);
   const [translating, setTranslating] = useState(false);
@@ -66,7 +70,7 @@ export default function DocumentPage({
     if (!text) return;
 
     try {
-      const response = await fetch("http://localhost:8000/tts", {
+      const response = await fetch(`${API_BASE}/tts`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
@@ -146,7 +150,7 @@ export default function DocumentPage({
     setTranslating(true);
     try {
       // Translate summary
-      const res1 = await fetch("http://localhost:8000/translate", {
+      const res1 = await fetch(`${API_BASE}/translate`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ text: summary, target_language: langCode })
@@ -154,7 +158,7 @@ export default function DocumentPage({
       const data1 = await res1.json();
       // Translate requirements (join as one string, split after)
       const joined = formFields.map(f => f.label).join("\n");
-      const res2 = await fetch("http://localhost:8000/translate", {
+      const res2 = await fetch(`${API_BASE}/translate`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ text: joined, target_language: langCode })
@@ -187,7 +191,7 @@ export default function DocumentPage({
     if (!selectionExplanation) return;
     setSelectionTranslating(true);
     try {
-      const res = await fetch("http://localhost:8000/translate", {
+      const res = await fetch(`${API_BASE}/translate`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ text: selectionExplanation, target_language: langCode }),
@@ -274,7 +278,7 @@ export default function DocumentPage({
     setSelectionActions([]);
     setSelectionActionsError("");
     try {
-      const response = await fetch("http://localhost:8000/analyze_doc", {
+      const response = await fetch(`${API_BASE}/analyze_doc`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
@@ -298,7 +302,7 @@ export default function DocumentPage({
         throw new Error("No text detected in the selected area.");
       }
 
-      const simplifyResponse = await fetch("http://localhost:8000/simplify", {
+      const simplifyResponse = await fetch(`${API_BASE}/simplify`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
@@ -354,7 +358,7 @@ export default function DocumentPage({
     setSummaryDraftError("");
     setSummaryDraft("");
     try {
-      const response = await fetch("http://localhost:8000/draft_response", {
+      const response = await fetch(`${API_BASE}/draft_response`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
@@ -413,7 +417,7 @@ export default function DocumentPage({
     setChatInput("");
     setChatMessages((prev) => [...prev, { role: "user", content: question }]);
     try {
-      const response = await fetch("http://localhost:8000/chat", {
+      const response = await fetch(`${API_BASE}/chat`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
@@ -446,7 +450,7 @@ export default function DocumentPage({
     setSelectionActionsError("");
     setSelectionActions([]);
     try {
-      const response = await fetch("http://localhost:8000/next_steps", {
+      const response = await fetch(`${API_BASE}/next_steps`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ form_context: baseExplanation }),
@@ -459,7 +463,7 @@ export default function DocumentPage({
       let steps = Array.isArray(data.steps) ? data.steps : [];
       if (selectionLang !== "en" && steps.length) {
         const joined = steps.join("\n");
-        const translateRes = await fetch("http://localhost:8000/translate", {
+        const translateRes = await fetch(`${API_BASE}/translate`, {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({ text: joined, target_language: selectionLang }),
